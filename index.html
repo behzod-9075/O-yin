@@ -1,134 +1,93 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Quvnoq Arena</title>
-  <script src="https://telegram.org"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-    body { background: #f4efe6; color: #2c221e; min-height: 100vh; padding-bottom: 75px; user-select: none; }
-    .container { max-width: 420px; margin: 0 auto; padding: 16px; }
-    .banner { background: #e8dec8; border: 2px solid #2c221e; border-radius: 16px; padding: 18px; margin-bottom: 18px; box-shadow: 4px 4px 0 #2c221e; }
-    .banner h1 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
-    .room-box, .card, .lb-row { background: #fff; border: 2px solid #2c221e; border-radius: 14px; padding: 14px; margin-bottom: 14px; box-shadow: 3px 3px 0 #2c221e; }
-    .room-row { display: flex; gap: 8px; margin-top: 8px; }
-    .room-row input { flex: 1; padding: 10px; border: 2px solid #2c221e; border-radius: 10px; }
-    .room-row button, .action-btn { padding: 12px 18px; background: #f59e0b; border: 2px solid #2c221e; border-radius: 10px; font-weight: bold; cursor: pointer; }
-    .action-btn { width: 100%; font-size: 16px; box-shadow: 3px 3px 0 #2c221e; }
-    .card { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 2px solid #2c221e; display: flex; justify-content: space-around; padding: 10px 0; max-width: 420px; margin: 0 auto; }
-    .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 12px; font-weight: 600; color: #786a61; cursor: pointer; }
-    .nav-item.active { color: #d97706; }
-    .page { display: none; }
-    .page.active { display: block; }
-    .back-btn { background: #e8dec8; border: 2px solid #2c221e; padding: 8px 14px; border-radius: 10px; font-weight: bold; margin-bottom: 14px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; aspect-ratio: 1; margin: 14px 0; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; aspect-ratio: 1; margin: 14px auto; max-width: 280px; }
-    .cell { background: #fff; border: 2px solid #2c221e; border-radius: 12px; font-size: 24px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 2px 2px 0 #2c221e; }
-    .cell.done { background: #d6ccc2; color: #8c7f77; box-shadow: none; pointer-events: none; }
-    .lb-row { display: flex; justify-content: space-between; font-weight: 600; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Quvnoq Arena</title>
+<script src="https://telegram.org"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#f4efe6;color:#2c221e;min-height:100vh;padding-bottom:75px;user-select:none}
+.c{max-width:420px;margin:0 auto;padding:16px}
+.b,.box,.card,.lb{background:#fff;border:2px solid #2c221e;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:3px 3px 0 #2c221e}
+.b{background:#e8dec8}
+.row{display:flex;gap:8px;margin-top:8px}
+input{flex:1;padding:10px;border:2px solid #2c221e;border-radius:10px}
+button{padding:12px;background:#f59e0b;border:2px solid #2c221e;border-radius:10px;font-weight:bold;cursor:pointer}
+.bf{width:100%;font-size:16px;box-shadow:3px 3px 0 #2c221e;margin-top:8px}
+.bg{background:#22c55e;color:#fff}
+.card{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid #2c221e;display:flex;justify-content:space-around;padding:10px 0;max-width:420px;margin:0 auto}
+.ni{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:600;color:#786a61;cursor:pointer}
+.ni.on{color:#d97706}
+.p{display:none}.p.on{display:block}
+.bk{background:#e8dec8;padding:8px 14px;margin-bottom:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;aspect-ratio:1;margin:14px 0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;aspect-ratio:1;margin:14px auto;max-width:280px}
+.cell{background:#fff;border:2px solid #2c221e;border-radius:12px;font-size:24px;font-weight:bold;display:flex;align-items:center;justify-content:center;box-shadow:2px 2px 0 #2c221e}
+.cell.done{background:#d6ccc2;color:#8c7f77;box-shadow:none;pointer-events:none}
+.slot{padding:10px;border:2px dashed #2c221e;border-radius:10px;margin:8px 0;font-weight:bold;display:flex;justify-content:space-between}
+.slot.f{border-style:solid;background:#fef3c7}
+.lb{display:flex;justify-content:space-between;font-weight:600}
+</style>
 </head>
 <body>
-<div class="container">
-  <div id="homePage" class="page active">
-    <div class="banner"><h1>Quvnoq Arena 🎮</h1><p>Doʻstlar yigʻildi, stol tayyor! Oʻyin tanlang va ball toʻplang.</p></div>
-    <div class="room-box"><b>🔑 Kod bilan kirish</b><div class="room-row"><input placeholder="Xona kodi (tez kunda)"><button onclick="alert('2-bosqichda ulanadi!')">Kirish</button></div></div>
-    <h3 style="margin-bottom:10px;">Oʻyin turini tanlang</h3>
-    <div class="card" onclick="openGame('numGame')"><div><h3>Tezkor Raqamlar</h3><p>30 soniyada 1-16 gacha toping</p></div><span style="font-size:32px;">🔢</span></div>
-    <div class="card" onclick="openGame('xoGame')"><div><h3>X va O (Tik-Tak-Toe)</h3><p>Botga qarshi klassik oʻyin</p></div><span style="font-size:32px;">❌⭕</span></div>
+<div class="c">
+  <div id="home" class="p on">
+    <div class="b"><h2>Quvnoq Arena 🎮</h2><p>Doʻstlar yigʻildi, stol tayyor! Oʻyin tanlang.</p></div>
+    <div class="box"><b>🔑 Kod bilan kirish</b><div class="row"><input placeholder="Xona kodi"><button onclick="alert('2-bosqichda ulanadi!')">Kirish</button></div></div>
+    <h3 style="margin-bottom:10px">Oʻyin turini tanlang</h3>
+    <div class="card" onclick="go('num')"><div><h3>Tezkor Raqamlar</h3><p>30 soniyada 1-16 gacha toping</p></div><span style="font-size:30px">🔢</span></div>
+    <div class="card" onclick="lobby()"><div><h3>X va O (Tik-Tak-Toe)</h3><p>Xona oching yoki bot qoʻshing</p></div><span style="font-size:30px">❌⭕</span></div>
   </div>
-  <div id="rankPage" class="page"><h2 style="margin-bottom:12px;">🏆 Reyting</h2><div id="lbContainer"></div></div>
-  <div id="profilePage" class="page"><h2 style="margin-bottom:12px;">👤 Akkaunt</h2><div class="banner"><h2 id="profName">Oʻyinchi</h2><p style="margin-top:8px;">Ballaringiz: <b id="profScore">0</b> ⭐</p></div></div>
-  <div id="numGame" class="page">
-    <button class="back-btn" onclick="switchTab('homePage',0)">← Orqaga</button>
-    <div style="display:flex;justify-content:space-between;font-weight:bold;"><span>⭐ Ball: <b id="nScore">0</b></span><span>⏱ Vaqt: <b id="nTime">30</b>s</span></div>
-    <div class="grid-4" id="nGrid"></div>
-    <button class="action-btn" id="nStartBtn" onclick="startNumGame()">Oʻyinni boshlash</button>
+  <div id="rank" class="p"><h2 style="margin-bottom:12px">🏆 Reyting</h2><div id="lbl"></div></div>
+  <div id="prof" class="p"><h2 style="margin-bottom:12px">👤 Akkaunt</h2><div class="b"><h2 id="pn">Oʻyinchi</h2><p style="margin-top:8px">Ballaringiz: <b id="ps">0</b> ⭐</p></div></div>
+  <div id="lob" class="p">
+    <button class="bk" onclick="tab('home',0)">← Chiqish</button>
+    <div class="box">
+      <h3>🏠 Xona kodi: <span id="rc" style="color:#d97706">#4821</span></h3>
+      <div class="slot f"><span>1. <b id="p1">Siz</b> (❌)</span><span>Tayyor ✅</span></div>
+      <div class="slot" id="s2"><span id="p2">2. Boʻsh oʻrin...</span><span id="st2">⏳</span></div>
+      <div id="ask" style="margin-top:14px;text-align:center"><p style="font-weight:bold">🤖 Raqib yoʻq. Bot qoʻshilsinmi?</p><button class="bf" onclick="addB()">➕ Bot qoʻshish</button></div>
+      <button id="goBtn" class="bf bg" style="display:none" onclick="sXO()">▶️ Oʻyinni boshlash</button>
+    </div>
   </div>
-  <div id="xoGame" class="page">
-    <button class="back-btn" onclick="switchTab('homePage',0)">← Orqaga</button>
-    <h3 id="xoStatus" style="text-align:center;">Sizning yurishingiz (❌)</h3>
-    <div class="grid-3" id="xoGrid"></div>
-    <button class="action-btn" onclick="initXO()">Qayta boshlash</button>
+  <div id="num" class="p">
+    <button class="bk" onclick="tab('home',0)">← Orqaga</button>
+    <div style="display:flex;justify-content:space-between;font-weight:bold"><span>⭐ Ball: <b id="ns">0</b></span><span>⏱ Vaqt: <b id="nt">30</b>s</span></div>
+    <div class="g4" id="ng"></div>
+    <button class="bf" id="nb" onclick="sNum()">Oʻyinni boshlash</button>
+  </div>
+  <div id="xo" class="p">
+    <button class="bk" onclick="lobby()">← Xonaga qaytish</button>
+    <h3 id="xs" style="text-align:center">Sizning yurishingiz (❌)</h3>
+    <div class="g3" id="xg"></div>
+    <button class="bf" onclick="sXO()">Qayta oʻynash</button>
   </div>
 </div>
 <div class="nav">
-  <div class="nav-item active" onclick="switchTab('homePage',0)"><span>🏠</span>Bosh sahifa</div>
-  <div class="nav-item" onclick="switchTab('rankPage',1)"><span>🏆</span>Reyting</div>
-  <div class="nav-item" onclick="switchTab('profilePage',2)"><span>👤</span>Akkaunt</div>
+  <div class="ni on" onclick="tab('home',0)"><span>🏠</span>Bosh sahifa</div>
+  <div class="ni" onclick="tab('rank',1)"><span>🏆</span>Reyting</div>
+  <div class="ni" onclick="tab('prof',2)"><span>👤</span>Akkaunt</div>
 </div>
 <script>
-  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-  if (tg) { tg.ready(); tg.expand(); }
-  const pName = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.first_name : 'Behzod';
-  let totalPoints = 0;
-  try { totalPoints = parseInt(localStorage.getItem('qa_pts')) || 0; } catch(e){}
-  document.getElementById('profName').textContent = pName;
-  document.getElementById('profScore').textContent = totalPoints;
-  function addPoints(pts) {
-    totalPoints += pts; document.getElementById('profScore').textContent = totalPoints;
-    try { localStorage.setItem('qa_pts', totalPoints); } catch(e){}
-  }
-  function switchTab(id, idx) {
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    document.querySelectorAll('.nav-item').forEach((n, i) => n.classList.toggle('active', i === idx));
-    if (id === 'rankPage') {
-      const list = [{name: pName+' (Siz)', pts: totalPoints},{name:'Jasur',pts:320},{name:'Madina',pts:250}].sort((a,b)=>b.pts-a.pts);
-      document.getElementById('lbContainer').innerHTML = list.map((u,i)=>`<div class="lb-row"><span>${i+1}. ${u.name}</span><span>⭐ ${u.pts}</span></div>`).join('');
-    }
-  }
-  function openGame(id) {
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    if (id === 'xoGame') initXO();
-  }
-  let nScore = 0, nTime = 30, nNext = 1, nTimer = null;
-  function startNumGame() {
-    nScore = 0; nTime = 30; nNext = 1;
-    document.getElementById('nScore').textContent = 0; document.getElementById('nTime').textContent = 30;
-    document.getElementById('nStartBtn').style.display = 'none'; drawNumGrid();
-    clearInterval(nTimer);
-    nTimer = setInterval(() => {
-      nTime--; document.getElementById('nTime').textContent = nTime;
-      if (nTime <= 0) {
-        clearInterval(nTimer); document.getElementById('nGrid').innerHTML = '';
-        document.getElementById('nStartBtn').textContent = `Qayta oʻynash (+${nScore} ball)`;
-        document.getElementById('nStartBtn').style.display = 'block'; addPoints(nScore);
-      }
-    }, 1000);
-  }
-  function drawNumGrid() {
-    const g = document.getElementById('nGrid'); g.innerHTML = '';
-    Array.from({length:16},(_,i)=>i+1).sort(()=>Math.random()-0.5).forEach(num => {
-      const b = document.createElement('div'); b.className = 'cell'; b.textContent = num;
-      b.onclick = () => { if (num === nNext) { b.classList.add('done'); nScore += 10; nNext++; document.getElementById('nScore').textContent = nScore; if (nNext > 16) { nNext = 1; drawNumGrid(); } } };
-      g.appendChild(b);
-    });
-  }
-  let xoBoard = Array(9).fill(''), xoOver = false;
-  function initXO() { xoBoard = Array(9).fill(''); xoOver = false; document.getElementById('xoStatus').textContent = 'Sizning yurishingiz (❌)'; drawXO(); }
-  function drawXO() {
-    const g = document.getElementById('xoGrid'); g.innerHTML = '';
-    xoBoard.forEach((val, idx) => {
-      const c = document.createElement('div'); c.className = 'cell'; c.textContent = val;
-      c.onclick = () => {
-        if (xoOver || xoBoard[idx]) return;
-        xoBoard[idx] = '❌'; drawXO();
-        if (checkWin('❌')) { document.getElementById('xoStatus').textContent = '🎉 Siz yutdingiz! (+30 ball)'; xoOver = true; addPoints(30); return; }
-        if (!xoBoard.includes('')) { document.getElementById('xoStatus').textContent = '🤝 Durang!'; xoOver = true; return; }
-        setTimeout(() => {
-          const empty = xoBoard.map((v,i)=>v===''?i:null).filter(v=>v!==null);
-          xoBoard[empty[Math.floor(Math.random()*empty.length)]] = '⭕'; drawXO();
-          if (checkWin('⭕')) { document.getElementById('xoStatus').textContent = '🤖 Bot yutdi!'; xoOver = true; }
-        }, 300);
-      };
-      g.appendChild(c);
-    });
-  }
-  function checkWin(p) { return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(c => c.every(i => xoBoard[i] === p)); }
+const tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;
+if(tg){tg.ready();tg.expand()}
+const nm=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)?tg.initDataUnsafe.user.first_name:'Behzod';
+let pts=0;try{pts=parseInt(localStorage.getItem('qa_pts'))||0}catch(e){}
+document.getElementById('pn').textContent=nm;document.getElementById('p1').textContent=nm;document.getElementById('ps').textContent=pts;
+function addP(x){pts+=x;document.getElementById('ps').textContent=pts;try{localStorage.setItem('qa_pts',pts)}catch(e){}}
+function go(id){document.querySelectorAll('.p').forEach(e=>e.classList.remove('on'));document.getElementById(id).classList.add('on')}
+function tab(id,i){go(id);document.querySelectorAll('.ni').forEach((e,k)=>e.classList.toggle('on',k===i));if(id==='rank'){const l=[{n:nm+' (Siz)',p:pts},{n:'Jasur',p:320},{n:'Madina',p:250}].sort((a,b)=>b.p-a.p);document.getElementById('lbl').innerHTML=l.map((u,k)=>`<div class="lb"><span>${k+1}. ${u.n}</span><span>⭐ ${u.p}</span></div>`).join('')}}
+function lobby(){go('lob');document.getElementById('rc').textContent='#'+Math.floor(1000+Math.random()*9000);document.getElementById('s2').classList.remove('f');document.getElementById('p2').textContent='2. Boʻsh oʻrin...';document.getElementById('st2').textContent='⏳';document.getElementById('ask').style.display='block';document.getElementById('goBtn').style.display='none'}
+function addB(){document.getElementById('s2').classList.add('f');document.getElementById('p2').textContent='2. 🤖 Aqlli Bot (⭕)';document.getElementById('st2').textContent='Tayyor ✅';document.getElementById('ask').style.display='none';document.getElementById('goBtn').style.display='block'}
+let nsc=0,ntm=30,nnx=1,ntr=null;
+function sNum(){nsc=0;ntm=30;nnx=1;document.getElementById('ns').textContent=0;document.getElementById('nt').textContent=30;document.getElementById('nb').style.display='none';dNum();clearInterval(ntr);ntr=setInterval(()=>{ntm--;document.getElementById('nt').textContent=ntm;if(ntm<=0){clearInterval(ntr);document.getElementById('ng').innerHTML='';document.getElementById('nb').textContent=`Qayta (+${nsc} ball)`;document.getElementById('nb').style.display='block';addP(nsc)}},1000)}
+function dNum(){const g=document.getElementById('ng');g.innerHTML='';Array.from({length:16},(_,i)=>i+1).sort(()=>Math.random()-.5).forEach(v=>{const b=document.createElement('div');b.className='cell';b.textContent=v;b.onclick=()=>{if(v===nnx){b.classList.add('done');nsc+=10;nnx++;document.getElementById('ns').textContent=nsc;if(nnx>16){nnx=1;dNum()}}};g.appendChild(b)})}
+let xb=Array(9).fill(''),xo=false;
+function sXO(){go('xo');xb=Array(9).fill('');xo=false;document.getElementById('xs').textContent='Sizning yurishingiz (❌)';dXO()}
+function dXO(){const g=document.getElementById('xg');g.innerHTML='';xb.forEach((v,i)=>{const c=document.createElement('div');c.className='cell';c.textContent=v;c.onclick=()=>{if(xo||xb[i])return;xb[i]='❌';dXO();if(win('❌')){document.getElementById('xs').textContent='🎉 Siz yutdingiz! (+30)';xo=true;addP(30);return}if(!xb.includes('')){document.getElementById('xs').textContent='🤝 Durang!';xo=true;return}document.getElementById('xs').textContent='🤖 Bot oʻylamoqda...';setTimeout(()=>{const em=xb.map((z,k)=>z===''?k:null).filter(z=>z!==null);xb[em[Math.floor(Math.random()*em.length)]]='⭕';dXO();if(win('⭕')){document.getElementById('xs').textContent='🤖 Bot yutdi!';xo=true}else{document.getElementById('xs').textContent='Sizning yurishingiz (❌)'}},400)};g.appendChild(c)})}
+function win(p){return[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(c=>c.every(i=>xb[i]===p))}
 </script>
 </body>
 </html>
