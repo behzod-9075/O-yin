@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Quvnoq Arena - Tezkor Raqamlar</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body {
+      background-color: var(--tg-theme-bg-color, #18222d);
+      color: var(--tg-theme-text-color, #ffffff);
+      display: flex; flex-direction: column; align-items: center;
+      min-height: 100vh; padding: 16px; user-select: none;
+    }
+    .header { width: 100%; max-width: 360px; display: flex; justify-content: space-between; margin-bottom: 16px; background: rgba(255,255,255,0.08); padding: 12px 16px; border-radius: 12px; }
+    .stat { font-size: 16px; font-weight: 600; }
+    .stat span { color: #38bdf8; font-size: 20px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      width: 100%; max-width: 360px; aspect-ratio: 1; margin-bottom: 20px;
+    }
+    .cell {
+      background: #2b5278; border: none; border-radius: 12px; color: #fff;
+      font-size: 24px; font-weight: bold; display: flex; align-items: center;
+      justify-content: center; cursor: pointer; transition: transform 0.1s, background 0.2s;
+    }
+    .cell:active { transform: scale(0.92); }
+    .cell.done { background: #1e2c3a; color: #475569; pointer-events: none; }
+    .cell.wrong { background: #ef4444; }
+    .btn {
+      width: 100%; max-width: 360px; padding: 14px; border: none; border-radius: 12px;
+      background: #38bdf8; color: #0f172a; font-size: 16px; font-weight: bold; cursor: pointer;
+    }
+    .leaderboard { width: 100%; max-width: 360px; margin-top: 24px; background: rgba(255,255,255,0.05); border-radius: 12px; padding: 14px; }
+    .leaderboard h3 { font-size: 16px; margin-bottom: 10px; color: #fbbf24; }
+    .lb-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 14px; }
+    .lb-item:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="stat">⭐ Ball: <span id="score">0</span></div>
+    <div class="stat">⏱ Vaqt: <span id="time">30</span>s</div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <button class="btn" id="startBtn" onclick="startGame()">Oʻyinni boshlash</button>
+
+  <div class="leaderboard">
+    <h3>🏆 Eng yaxshi natijalar</h3>
+    <div id="lbList"></div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    const user = tg.initDataUnsafe?.user;
+    const playerName = user ? (user.first_name + (user.last_name ? ' ' + user.last_name : '')) : 'Oʻyinchi';
+
+    let score = 0, timeLeft = 30, nextNum = 1, timer = null, isPlaying = false;
+
+    const gridEl = document.getElementById('grid');
+    const scoreEl = document.getElementById('score');
+    const timeEl = document.getElementById('time');
+    const startBtn = document.getElementById('startBtn');
+
+    function startGame() {
+      score = 0; timeLeft = 30; nextNum = 1; isPlaying = true;
+      scoreEl.textContent = score;
+      timeEl.textContent = timeLeft;
+      startBtn.style.display = 'none';
+      renderBoard();
+
+      clearInterval(timer);
+      timer = setInterval(() => {
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+        if (timeLeft <= 0) endGame();
+      }, 1000);
+    }
+
+    function renderBoard() {
+      gridEl.innerHTML = '';
+      const nums = Array.from({length: 16}, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+      nums.forEach(num => {
+        const btn = document.createElement('button');
+        btn.className = 'cell';
+        btn.textContent = num;
+        btn.onclick = () => handleTap(btn, num);
+        gridEl.appendChild(btn);
+      });
+    }
+
+    function handleTap(btn, num) {
+      if (!isPlaying) return;
+      if (num === nextNum) {
+        if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+        btn.classList.add('done');
+        score += 10;
+        scoreEl.textContent = score;
+        nextNum++;
+        if (nextNum > 16) {
+          score += 50;
+          scoreEl.textContent = score;
+          nextNum = 1;
+          renderBoard();
+        }
+      } else {
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+        btn.classList.add('wrong');
+        score = Math.max(0, score - 5);
+        scoreEl.textContent = score;
+        setTimeout(() => btn.classList.remove('wrong'), 250);
+      }
+    }
+
+    function endGame() {
+      isPlaying = false;
+      clearInterval(timer);
+      gridEl.innerHTML = '';
+      startBtn.textContent = `Qayta oʻynash (Natija: ${score})`;
+      startBtn.style.display = 'block';
+      saveScore(playerName, score);
+    }
+
+    function saveScore(name, pts) {
+      let board = JSON.parse(localStorage.getItem('tg_puzzle_lb')) || [
+        { name: 'Jasur', score: 320 },
+        { name: 'Madina', score: 250 },
+        { name: 'Sardor', score: 180 }
+      ];
+      if (pts > 0) {
+        board.push({ name: name, score: pts });
+        board.sort((a, b) => b.score - a.score);
+        board = board.slice(0, 5);
+        localStorage.setItem('tg_puzzle_lb', JSON.stringify(board));
+      }
+      renderLeaderboard(board);
+    }
+
+    function renderLeaderboard(board) {
+      const list = document.getElementById('lbList');
+      list.innerHTML = board.map((item, idx) =>
+        `<div class="lb-item"><span>${idx + 1}. ${item.name}</span><b>⭐ ${item.score}</b></div>`
+      ).join('');
+    }
+
+    saveScore('', 0);
+  </script>
+</body>
+</html>
