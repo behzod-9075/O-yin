@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>AI Ism Rasmlar</title>
+<script src="https://telegram.org"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#0f172a;color:#f8fafc;min-height:100vh;padding:16px;user-select:none}
+.c{max-width:420px;margin:0 auto}
+.box{background:#1e293b;border:1px solid #334155;border-radius:18px;padding:16px;margin-bottom:14px}
+h2{color:#38bdf8;margin-bottom:4px;font-size:22px}
+input{width:100%;padding:14px;background:#0f172a;border:2px solid #38bdf8;border-radius:12px;color:#fff;font-size:16px;font-weight:700;margin:10px 0;outline:none}
+.styles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.st{padding:10px;background:#0f172a;border:1px solid #334155;border-radius:10px;color:#cbd5e1;font-weight:700;cursor:pointer;text-align:center;font-size:13px}
+.st.sel{background:rgba(56,189,248,.2);border-color:#38bdf8;color:#38bdf8}
+.btn{width:100%;padding:14px;background:linear-gradient(90deg,#0284c7,#38bdf8);border:none;border-radius:12px;color:#0f172a;font-size:16px;font-weight:800;cursor:pointer;margin-top:6px}
+.res{text-align:center;display:none}
+.res img{width:100%;border-radius:14px;border:2px solid #38bdf8;margin:10px 0;min-height:250px;background:#0f172a}
+.dl{display:inline-block;width:100%;padding:12px;background:#22c55e;color:#052e16;text-decoration:none;border-radius:12px;font-weight:800;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="c">
+  <div class="box">
+    <h2>🎨 AI Ism Art</h2>
+    <p style="font-size:13px;color:#94a3b8">Ismingizni yozing va AI sizga maxsus avatar yasab beradi!</p>
+    <input id="nm" placeholder="Masalan: Behzod">
+    <b style="font-size:13px;color:#94a3b8">Uslubni tanlang:</b>
+    <div class="styles">
+      <div class="st sel" onclick="setS(this,'3D golden luxury crown and diamonds')">👑 Oltin Shohona</div>
+      <div class="st" onclick="setS(this,'neon cyberpunk glowing lights dark')">⚡ Neon Kiber</div>
+      <div class="st" onclick="setS(this,'magical fire and blue lightning energy')">🔥 Olov va Chaqmoq</div>
+      <div class="st" onclick="setS(this,'beautiful blooming roses and butterflies')">🌸 Gullar va Kapalak</div>
+      <div class="st" onclick="setS(this,'cosmic galaxy stars and planets')">🌌 Kosmik Galaktika</div>
+      <div class="st" onclick="setS(this,'carved in ice and snow crystals')">❄️ Muz va Qor</div>
+    </div>
+    <button class="btn" onclick="gen()">✨ Rasm yasash</button>
+  </div>
+  <div class="box res" id="resBox">
+    <b id="stTxt" style="color:#38bdf8">⏳ AI rasm chizmoqda, kuting...</b>
+    <img id="outImg" onload="done()" onerror="err()">
+    <a id="dlBtn" class="dl" style="display:none" target="_blank">⬇️ Rasmni ochish / Saqlash</a>
+  </div>
+</div>
+<script>
+const tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;if(tg){tg.ready();tg.expand()}
+const u=tg&&tg.initDataUnsafe?tg.initDataUnsafe.user:null;
+if(u&&u.first_name)document.getElementById('nm').value=u.first_name;
+let stl='3D golden luxury crown and diamonds',curUrl='';
+function setS(el,s){stl=s;document.querySelectorAll('.st').forEach(x=>x.classList.remove('sel'));el.classList.add('sel')}
+function gen(){
+  const name=document.getElementById('nm').value.trim();
+  if(!name)return alert('Iltimos, ism kiriting!');
+  document.getElementById('resBox').style.display='block';
+  document.getElementById('stTxt').textContent='⏳ AI rasm chizmoqda (5-10 soniya)...';
+  document.getElementById('dlBtn').style.display='none';
+  const prompt=encodeURIComponent(`3D typography text "${name}" written in the center, ${stl}, ultra detailed, 8k wallpaper`);
+  const seed=Math.floor(Math.random()*99999);
+  curUrl=`https://pollinations.ai{prompt}?width=768&height=768&seed=${seed}&nologo=true`;
+  document.getElementById('outImg').src=curUrl;
+}
+function done(){
+  document.getElementById('stTxt').textContent='✅ Tayyor! Rasmni bosib saqlab oling:';
+  const b=document.getElementById('dlBtn');b.href=curUrl;b.style.display='block';
+}
+function err(){document.getElementById('stTxt').textContent='❌ Internet sekin, qayta bosing!'}
+</script>
+</body>
+</html>
