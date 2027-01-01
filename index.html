@@ -46,7 +46,7 @@
   </div>
 
   <div class="grid" id="grid"></div>
-  <button class="btn" id="startBtn" onclick="startGame()">Oʻyinni boshlash</button>
+  <button class="btn" id="startBtn">Oʻyinni boshlash</button>
 
   <div class="leaderboard">
     <h3>🏆 Eng yaxshi natijalar</h3>
@@ -54,18 +54,30 @@
   </div>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); }
 
-    const user = tg.initDataUnsafe?.user;
-    const playerName = user ? (user.first_name + (user.last_name ? ' ' + user.last_name : '')) : 'Oʻyinchi';
+    const user = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+    const playerName = user ? (user.first_name + (user.last_name ? ' ' + user.last_name : '')) : 'Behzod';
 
     let score = 0, timeLeft = 30, nextNum = 1, timer = null, isPlaying = false;
+    let board = [
+      { name: 'Jasur', score: 320 },
+      { name: 'Madina', score: 250 },
+      { name: 'Sardor', score: 180 }
+    ];
+
+    try {
+      const saved = localStorage.getItem('tg_puzzle_lb');
+      if (saved) board = JSON.parse(saved);
+    } catch (e) {}
 
     const gridEl = document.getElementById('grid');
     const scoreEl = document.getElementById('score');
     const timeEl = document.getElementById('time');
     const startBtn = document.getElementById('startBtn');
+
+    startBtn.addEventListener('click', startGame);
 
     function startGame() {
       score = 0; timeLeft = 30; nextNum = 1; isPlaying = true;
@@ -89,7 +101,7 @@
         const btn = document.createElement('button');
         btn.className = 'cell';
         btn.textContent = num;
-        btn.onclick = () => handleTap(btn, num);
+        btn.addEventListener('click', () => handleTap(btn, num));
         gridEl.appendChild(btn);
       });
     }
@@ -97,7 +109,7 @@
     function handleTap(btn, num) {
       if (!isPlaying) return;
       if (num === nextNum) {
-        if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
         btn.classList.add('done');
         score += 10;
         scoreEl.textContent = score;
@@ -109,7 +121,7 @@
           renderBoard();
         }
       } else {
-        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
         btn.classList.add('wrong');
         score = Math.max(0, score - 5);
         scoreEl.textContent = score;
@@ -127,28 +139,23 @@
     }
 
     function saveScore(name, pts) {
-      let board = JSON.parse(localStorage.getItem('tg_puzzle_lb')) || [
-        { name: 'Jasur', score: 320 },
-        { name: 'Madina', score: 250 },
-        { name: 'Sardor', score: 180 }
-      ];
       if (pts > 0) {
         board.push({ name: name, score: pts });
         board.sort((a, b) => b.score - a.score);
         board = board.slice(0, 5);
-        localStorage.setItem('tg_puzzle_lb', JSON.stringify(board));
+        try { localStorage.setItem('tg_puzzle_lb', JSON.stringify(board)); } catch (e) {}
       }
-      renderLeaderboard(board);
+      renderLeaderboard();
     }
 
-    function renderLeaderboard(board) {
+    function renderLeaderboard() {
       const list = document.getElementById('lbList');
       list.innerHTML = board.map((item, idx) =>
         `<div class="lb-item"><span>${idx + 1}. ${item.name}</span><b>⭐ ${item.score}</b></div>`
       ).join('');
     }
 
-    saveScore('', 0);
+    renderLeaderboard();
   </script>
 </body>
 </html>
