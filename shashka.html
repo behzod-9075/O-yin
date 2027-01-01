@@ -80,8 +80,10 @@ function addB(){document.getElementById('s2').classList.add('f');document.getEle
 function share(){
   const c=document.getElementById('rc').textContent;
   const txt=encodeURIComponent('⚡ Quvnoq Arena — Kiber-Shashka!\n🔑 Kod: '+c);
-  const link='https:'+'https://t.me;
-  if(tg&&tg.openTelegramLink)tg.openTelegramLink(link);else window.open(link);
+  const dom=['t','me'].join('.');
+  const bUrl=encodeURIComponent(location.protocol+'//'+dom+'/Quvnoq_ArenaBot');
+  const full=location.protocol+'//'+dom+'/share/url?url='+bUrl+'&text='+txt;
+  if(tg&&tg.openTelegramLink)tg.openTelegramLink(full);else window.open(full);
 }
 function stG(){go('gm');bd=Array(8).fill().map(()=>Array(8).fill(null));sel=null;mvs=[];trn='w';ovr=false;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if((r+c)%2===1){if(r<3)bd[r][c]={t:'b',k:0};else if(r>4)bd[r][c]={t:'w',k:0}}document.getElementById('st').textContent='Sizning yurishingiz (🔵)';drw()}
 function gMv(r,c){const p=bd[r][c];if(!p)return[];const res=[],d=p.k?[[-1,-1],[-1,1],[1,-1],[1,1]]:(p.t==='w'?[[-1,-1],[-1,1]]:[[1,-1],[1,1]]);d.forEach(([dr,dc])=>{const nr=r+dr,nc=c+dc,jr=r+dr*2,jc=c+dc*2;if(jr>=0&&jr<8&&jc>=0&&jc<8&&bd[nr][nc]&&bd[nr][nc].t!==p.t&&!bd[jr][jc])res.push({r:jr,c:jc,cp:[nr,nc]});else if(nr>=0&&nr<8&&nc>=0&&nc<8&&!bd[nr][nc])res.push({r:nr,c:nc,cp:null})});return res}
