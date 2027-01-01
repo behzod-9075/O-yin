@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Shashka</title>
+<script src="https://telegram.org"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#f4efe6;color:#2c221e;min-height:100vh;padding:16px;user-select:none}
+.c{max-width:420px;margin:0 auto}
+.bk{padding:8px 14px;background:#e8dec8;border:2px solid #2c221e;border-radius:10px;color:#2c221e;font-weight:700;text-decoration:none;display:inline-block;margin-bottom:14px;cursor:pointer}
+.row{display:flex;gap:8px;margin:8px 0 14px}
+button{padding:10px 14px;background:#fff;border:2px solid #2c221e;border-radius:10px;color:#2c221e;font-weight:700;cursor:pointer}
+.opt.sel{background:#fef3c7;border-color:#d97706;color:#b45309}
+.bf{width:100%;font-size:16px;padding:14px;background:#f59e0b;border:2px solid #2c221e;box-shadow:3px 3px 0 #2c221e;margin-top:10px}
+.bg{background:#22c55e;color:#fff}
+.p{display:none}.p.on{display:block}
+.table{background:#d4a373;border:2px solid #2c221e;border-radius:20px;padding:16px;text-align:center;box-shadow:4px 4px 0 #2c221e}
+.seats{display:flex;justify-content:space-around;align-items:center;margin:18px 0}
+.sw{display:flex;flex-direction:column;align-items:center;gap:6px;width:110px}
+.seat{width:76px;height:76px;border:2px dashed #2c221e;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.5);overflow:hidden;font-size:24px;font-weight:800;cursor:pointer}
+.seat.f{border:2px solid #2c221e;background:#fff}
+.seat img{width:100%;height:100%;object-fit:cover}
+.brd{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:3px solid #2c221e;border-radius:10px;overflow:hidden;margin:12px 0;box-shadow:3px 3px 0 #2c221e}
+.sq{display:flex;align-items:center;justify-content:center;position:relative}
+.sq.l{background:#f3e5ab}.sq.d{background:#8b5a2b}.sq.sel{background:#f59e0b}
+.sq.hint::after{content:'';width:14px;height:14px;border-radius:50%;background:#22c55e;border:2px solid #fff}
+.pc{width:78%;height:78%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px}
+.pc.w{background:#fff;border:2px solid #2c221e}
+.pc.b{background:#1e293b;border:2px solid #000;color:#fbbf24}
+</style>
+</head>
+<body>
+<div class="c">
+  <div id="cfg" class="p on">
+    <a href="index.html" class="bk">← Orqaga</a>
+    <h2>🏁 Shashka</h2><p style="font-size:13px;color:#5c4d44;margin:4px 0 14px">Rus shashkasi. Majburiy urish va damka qoidalari bilan.</p>
+    <b>Format</b><div class="row"><button class="opt sel" id="f1" onclick="sF('1v1')">⚔️ 1 ga 1</button><button class="opt" id="f2" onclick="sF('bot')">🤖 Bot bilan</button></div>
+    <b>Xona turi</b><div class="row"><button class="opt sel" id="t1" onclick="sT('Xususiy')">🔒 Xususiy</button><button class="opt" id="t2" onclick="sT('Ochiq')">🌐 Ochiq</button></div>
+    <button class="bf" onclick="mkRoom()">Yaratish</button>
+  </div>
+  <div id="lob" class="p">
+    <button class="bk" onclick="go('cfg')">← Chiqish</button>
+    <div class="table">
+      <div style="background:#fff;border:2px solid #2c221e;border-radius:10px;padding:6px;font-size:13px;font-weight:700" id="lst">Oʻyinchilar kutilmoqda...</div>
+      <div class="seats">
+        <div class="sw"><div class="seat f" id="av1"></div><b id="p1" style="font-size:13px">Siz</b></div>
+        <div style="font-size:24px;font-weight:900">⚔️</div>
+        <div class="sw"><div class="seat" id="s2" onclick="addB()">➕</div><span id="p2" style="font-size:13px;font-weight:700">Boʻsh oʻrin</span></div>
+      </div>
+      <div style="background:#fff;border:2px solid #2c221e;border-radius:12px;padding:12px">
+        <div style="font-size:11px;color:#5c4d44">XONA KODI (<span id="rT">Xususiy</span>)</div>
+        <div style="font-size:26px;font-weight:900;letter-spacing:4px;margin:4px 0" id="rc">4FGMTH</div>
+        <button style="margin-top:4px;padding:8px 16px;background:#fef3c7;font-size:13px" onclick="share()">📤 Doʻstga yuborish</button>
+      </div>
+    </div>
+    <button id="goB" class="bf bg" style="display:none" onclick="stG()">▶️ Oʻyinni boshlash</button>
+  </div>
+  <div id="gm" class="p">
+    <button class="bk" onclick="go('lob')">← Stolga qaytish</button>
+    <div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:6px"><span id="st">Sizning yurishingiz</span><span>⚪ <b id="wc">12</b> : <b id="bc">12</b> ⚫</span></div>
+    <div class="brd" id="brd"></div>
+    <button class="bf" onclick="stG()">Qayta boshlash</button>
+  </div>
+</div>
+<script>
+const tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;if(tg){tg.ready();tg.expand()}
+const u=tg&&tg.initDataUnsafe?tg.initDataUnsafe.user:null;
+const nm=u?(u.first_name+(u.last_name?' '+u.last_name:'')):'Behzod';
+document.getElementById('p1').textContent=nm;
+document.getElementById('av1').innerHTML=(u&&u.photo_url)?`<img src="${u.photo_url}">`:nm[0].toUpperCase();
+let fmt='1v1',typ='Xususiy',bd=[],sel=null,mvs=[],trn='w',ovr=false;
+function addP(x){try{localStorage.setItem('qa_pts',(parseInt(localStorage.getItem('qa_pts'))||0)+x)}catch(e){}}
+function go(id){document.querySelectorAll('.p').forEach(e=>e.classList.remove('on'));document.getElementById(id).classList.add('on')}
+function sF(v){fmt=v;document.getElementById('f1').classList.toggle('sel',v==='1v1');document.getElementById('f2').classList.toggle('sel',v==='bot')}
+function sT(v){typ=v;document.getElementById('t1').classList.toggle('sel',v==='Xususiy');document.getElementById('t2').classList.toggle('sel',v==='Ochiq')}
+function mkRoom(){go('lob');const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=ch[Math.floor(Math.random()*ch.length)];document.getElementById('rc').textContent=c;document.getElementById('rT').textContent=typ;if(fmt==='bot'){addB()}else{document.getElementById('s2').classList.remove('f');document.getElementById('s2').textContent='➕';document.getElementById('p2').textContent='Boʻsh oʻrin';document.getElementById('lst').textContent='Boʻsh oʻrinni bosing yoki kodni yuboring';document.getElementById('goB').style.display='none'}}
+function addB(){document.getElementById('s2').classList.add('f');document.getElementById('s2').textContent='🤖';document.getElementById('p2').textContent='Aqlli Bot';document.getElementById('lst').textContent='Stol tayyor! Oʻyinni boshlang ✅';document.getElementById('goB').style.display='block'}
+function share(){const c=document.getElementById('rc').textContent,t=encodeURIComponent('🎮 Quvnoq Arena — Shashka!\n🔑 Kod: '+c),d=['t','me'].join('.'),b=encodeURIComponent(location.protocol+'//'+d+'/Quvnoq_ArenaBot'),l=location.protocol+'//'+d+'/share/url?url='+b+'&text='+t;if(tg&&tg.openTelegramLink)tg.openTelegramLink(l);else window.open(l)}
+function stG(){go('gm');bd=Array(8).fill().map(()=>Array(8).fill(null));sel=null;mvs=[];trn='w';ovr=false;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if((r+c)%2===1){if(r<3)bd[r][c]={t:'b',k:0};else if(r>4)bd[r][c]={t:'w',k:0}}document.getElementById('st').textContent='Sizning yurishingiz (⚪)';drw()}
+function gMv(r,c){const p=bd[r][c];if(!p)return[];const res=[],dirs=[[-1,-1],[-1,1],[1,-1],[1,1]];dirs.forEach(([dr,dc])=>{if(p.k){let i=1,cap=null;while(r+dr*i>=0&&r+dr*i<8&&c+dc*i>=0&&c+dc*i<8){const nr=r+dr*i,nc=c+dc*i;if(!bd[nr][nc])res.push({r:nr,c:nc,cp:cap});else if(bd[nr][nc].t!==p.t&&!cap)cap=[nr,nc];else break;i++}}else{const nr=r+dr,nc=c+dc,jr=r+dr*2,jc=c+dc*2;if(jr>=0&&jr<8&&jc>=0&&jc<8&&bd[nr][nc]&&bd[nr][nc].t!==p.t&&!bd[jr][jc])res.push({r:jr,c:jc,cp:[nr,nc]});else if(nr>=0&&nr<8&&nc>=0&&nc<8&&!bd[nr][nc]&&((p.t==='w'&&dr<0)||(p.t==='b'&&dr>0)))res.push({r:nr,c:nc,cp:null})}});const caps=res.filter(m=>m.cp);return caps.length?caps:res}
+function hasCap(t){for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(bd[r][c]&&bd[r][c].t===t&&gMv(r,c).some(m=>m.cp))return true;return false}
+function drw(){const g=document.getElementById('brd');g.innerHTML='';let wc=0,bc=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const sq=document.createElement('div');sq.className='sq '+((r+c)%2===1?'d':'l');if(sel&&sel[0]===r&&sel[1]===c)sq.classList.add('sel');if(mvs.some(m=>m.r===r&&m.c===c))sq.classList.add('hint');const p=bd[r][c];if(p){if(p.t==='w')wc++;else bc++;const d=document.createElement('div');d.className='pc '+p.t;d.textContent=p.k?'👑':'';sq.appendChild(d)}sq.onclick=()=>tap(r,c);g.appendChild(sq)}document.getElementById('wc').textContent=wc;document.getElementById('bc').textContent=bc;if(!ovr&&(wc===0||bc===0)){ovr=true;if(bc===0){document.getElementById('st').textContent='🏆 Siz yutdingiz! (+50)';addP(50)}else document.getElementById('st').textContent='🤖 Bot yutdi!'}}
+function tap(r,c){if(ovr||trn!=='w')return;const m=mvs.find(x=>x.r===r&&x.c===c);if(m){const p=bd[sel[0]][sel[1]];bd[r][c]=p;bd[sel[0]][sel[1]]=null;if(m.cp)bd[m.cp[0]][m.cp[1]]=null;if(r===0)p.k=1;if(m.cp&&gMv(r,c).some(x=>x.cp)){sel=[r,c];mvs=gMv(r,c);drw();return}sel=null;mvs=[];trn='b';drw();if(!ovr){document.getElementById('st').textContent='🤖 Bot oʻylamoqda...';setTimeout(bot,450)}}else if(bd[r][c]&&bd[r][c].t==='w'){let ms=gMv(r,c);if(hasCap('w')&&!ms.some(x=>x.cp))return;sel=[r,c];mvs=ms;drw()}}
+function bot(){let a=[];const mc=hasCap('b');for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(bd[r][c]&&bd[r][c].t==='b')gMv(r,c).forEach(m=>{if(!mc||m.cp)a.push({f:[r,c],...m})});if(!a.length){ovr=true;document.getElementById('st').textContent='🏆 Siz yutdingiz! (+50)';addP(50);return}const pk=a[Math.floor(Math.random()*a.length)];const p=bd[pk.f[0]][pk.f[1]];bd[pk.r][pk.c]=p;bd[pk.f[0]][pk.f[1]]=null;if(pk.cp)bd[pk.cp[0]][pk.cp[1]]=null;if(pk.r===7)p.k=1;if(pk.cp&&gMv(pk.r,pk.c).some(x=>x.cp)){drw();setTimeout(bot,400);return}trn='w';if(!ovr)document.getElementById('st').textContent='Sizning yurishingiz (⚪)';drw()}
+</script>
+</body>
+</html>
