@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kiber-Shashka</title>
+<script src="https://telegram.org"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#0b0f19;color:#f8fafc;min-height:100vh;padding:14px;user-select:none}
+.c{max-width:420px;margin:0 auto}
+.bk{padding:8px 14px;background:#1e293b;border:1px solid #334155;border-radius:10px;color:#e2e8f0;font-weight:700;text-decoration:none;display:inline-block;margin-bottom:12px;cursor:pointer}
+.row{display:flex;gap:8px;margin:8px 0 14px}
+button{padding:10px 14px;background:#1e293b;border:1px solid #334155;border-radius:10px;color:#e2e8f0;font-weight:700;cursor:pointer}
+.opt.sel{background:rgba(56,189,248,.15);border-color:#38bdf8;color:#38bdf8}
+.bf{width:100%;font-size:16px;padding:14px;background:linear-gradient(90deg,#0284c7,#38bdf8);border:none;color:#0b0f19;margin-top:10px}
+.bg{background:linear-gradient(90deg,#16a34a,#4ade80);color:#052e16}
+.p{display:none}.p.on{display:block}
+.arena{background:radial-gradient(circle,#1e293b,#0f172a);border:1px solid #38bdf8;border-radius:20px;padding:18px;text-align:center}
+.seats{display:flex;justify-content:space-around;align-items:center;margin:20px 0}
+.seat{width:86px;height:86px;border:2px dashed #475569;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.03);cursor:pointer;font-size:12px}
+.seat.f{border:2px solid #38bdf8;background:rgba(56,189,248,.1)}
+.brd{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:2px solid #38bdf8;border-radius:10px;overflow:hidden;margin:12px 0}
+.sq{display:flex;align-items:center;justify-content:center;position:relative}
+.sq.l{background:#1e293b}.sq.d{background:#0f172a}
+.sq.sel{background:rgba(56,189,248,.35)}
+.sq.hint::after{content:'';width:12px;height:12px;border-radius:50%;background:#4ade80}
+.pc{width:76%;height:76%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900}
+.pc.w{background:radial-gradient(circle at 30% 30%,#7dd3fc,#0284c7);border:2px solid #e0f2fe;color:#0b0f19}
+.pc.b{background:radial-gradient(circle at 30% 30%,#f87171,#b91c1c);border:2px solid #fecaca;color:#fff}
+</style>
+</head>
+<body>
+<div class="c">
+  <div id="cfg" class="p on">
+    <a href="index.html" class="bk">← Arenaga qaytish</a>
+    <h2>🏁 Kiber-Shashka</h2><p style="font-size:13px;color:#94a3b8;margin:4px 0 14px">Raqib donalarini urib oling va damkaga chiqing!</p>
+    <b style="font-size:14px">Format</b>
+    <div class="row"><button class="opt sel" id="f1" onclick="sF('1v1')">⚔️ 1 ga 1</button><button class="opt" id="f2" onclick="sF('bot')">🤖 Kiber-Bot</button></div>
+    <b style="font-size:14px">Arena turi</b>
+    <div class="row"><button class="opt sel" id="t1" onclick="sT('Yopiq')">🔒 Yopiq</button><button class="opt" id="t2" onclick="sT('Ochiq')">🌐 Ochiq</button></div>
+    <button class="bf" onclick="mkRoom()">Arena yaratish</button>
+  </div>
+  <div id="lob" class="p">
+    <button class="bk" onclick="go('cfg')">← Chiqish</button>
+    <div class="arena">
+      <div style="font-size:13px;color:#38bdf8;font-weight:700" id="lst">Raqib kutilmoqda...</div>
+      <div class="seats">
+        <div class="seat f"><span style="font-size:24px">👨‍🚀</span><b id="p1">Siz</b></div>
+        <div style="font-size:22px;color:#fbbf24">VS</div>
+        <div class="seat" id="s2" onclick="addB()"><span style="font-size:24px" id="s2i">➕</span><span id="p2">Boʻsh oʻrin</span></div>
+      </div>
+      <div style="background:#0b0f19;border-radius:12px;padding:10px;border:1px solid #1e293b">
+        <div style="font-size:11px;color:#64748b">ARENA KODI (<span id="rT">Yopiq</span>)</div>
+        <div style="font-size:24px;font-weight:900;letter-spacing:4px;color:#fbbf24;margin:4px 0" id="rc">S4K8M1</div>
+        <span style="font-size:12px;color:#38bdf8;text-decoration:underline;cursor:pointer" onclick="cp()">Kodni nusxalash</span>
+      </div>
+    </div>
+    <button id="goB" class="bf bg" style="display:none" onclick="startG()">🚀 Jangni boshlash</button>
+  </div>
+  <div id="gm" class="p">
+    <button class="bk" onclick="go('lob')">← Stolga qaytish</button>
+    <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px"><span id="st" style="color:#38bdf8">Sizning yurishingiz</span><span>🔵 <b id="wc">12</b> : <b id="bc">12</b> 🔴</span></div>
+    <div class="brd" id="brd"></div>
+    <button class="bf" onclick="startG()">Qayta boshlash</button>
+  </div>
+</div>
+<script>
+const tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;if(tg){tg.ready();tg.expand()}
+const nm=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)?tg.initDataUnsafe.user.first_name:'Behzod';
+document.getElementById('p1').textContent=nm;
+let fmt='1v1',typ='Yopiq',bd=[],sel=null,mvs=[],turn='w',over=false;
+function addP(x){try{let p=parseInt(localStorage.getItem('qa_pts'))||0;localStorage.setItem('qa_pts',p+x)}catch(e){}}
+function go(id){document.querySelectorAll('.p').forEach(e=>e.classList.remove('on'));document.getElementById(id).classList.add('on')}
+function sF(v){fmt=v;document.getElementById('f1').classList.toggle('sel',v==='1v1');document.getElementById('f2').classList.toggle('sel',v==='bot')}
+function sT(v){typ=v;document.getElementById('t1').classList.toggle('sel',v==='Yopiq');document.getElementById('t2').classList.toggle('sel',v==='Ochiq')}
+function mkRoom(){go('lob');const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=ch[Math.floor(Math.random()*ch.length)];document.getElementById('rc').textContent=c;document.getElementById('rT').textContent=typ;if(fmt==='bot'){addB()}else{document.getElementById('s2').classList.remove('f');document.getElementById('s2i').textContent='➕';document.getElementById('p2').textContent='Boʻsh oʻrin';document.getElementById('lst').textContent='Boʻsh oʻrinni bosing yoki kodni ulashing';document.getElementById('goB').style.display='none'}}
+function addB(){document.getElementById('s2').classList.add('f');document.getElementById('s2i').textContent='🤖';document.getElementById('p2').textContent='Kiber-Bot';document.getElementById('lst').textContent='Arena tayyor! Jangni boshlang ✅';document.getElementById('goB').style.display='block'}
+function cp(){const c=document.getElementById('rc').textContent;if(navigator.clipboard)navigator.clipboard.writeText(c);alert('Kod nusxalandi: '+c)}
+function startG(){
+  go('gm');bd=Array(8).fill().map(()=>Array(8).fill(null));sel=null;mvs=[];turn='w';over=false;
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++)if((r+c)%2===1){if(r<3)bd[r][c]={t:'b',k:false};else if(r>4)bd[r][c]={t:'w',k:false}}
+  document.getElementById('st').textContent='Sizning yurishingiz (🔵)';draw();
+}
+function getMvs(r,c){
+  const p=bd[r][c];if(!p)return[];const res=[],dirs=p.k?[[-1,-1],[-1,1],[1,-1],[1,1]]:(p.t==='w'?[[-1,-1],[-1,1]]:[[1,-1],[1,1]]);
+  dirs.forEach(([dr,dc])=>{
+    const nr=r+dr,nc=c+dc,jr=r+dr*2,jc=c+dc*2;
+    if(jr>=0&&jr<8&&jc>=0&&jc<8&&bd[nr][nc]&&bd[nr][nc].t!==p.t&&!bd[jr][jc])res.push({r:jr,c:jc,cap:[nr,nc]});
+    else if(nr>=0&&nr<8&&nc>=0&&nc<8&&!bd[nr][nc])res.push({r:nr,c:nc,cap:null});
+  });return res;
+}
+function draw(){
+  const g=document.getElementById('brd');g.innerHTML='';let wc=0,bc=0;
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const sq=document.createElement('div');sq.className='sq '+((r+c)%2===1?'d':'l');
+    if(sel&&sel[0]===r&&sel[1]===c)sq.classList.add('sel');
+    if(mvs.some(m=>m.r===r&&m.c===c))sq.classList.add('hint');
+    const p=bd[r][c];
+    if(p){if(p.t==='w')wc++;else bc++;const d=document.createElement('div');d.className='pc '+p.t;d.textContent=p.k?'👑':'';sq.appendChild(d)}
+    sq.onclick=()=>tap(r,c);g.appendChild(sq);
+  }
+  document.getElementById('wc').textContent=wc;document.getElementById('bc').textContent=bc;
+  if(!over&&(wc===0||bc===0)){over=true;if(bc===0){document.getElementById('st').textContent='🏆 Gʻalaba! (+50 ball)';addP(50)}else document.getElementById('st').textContent='🤖 Kiber-Bot yutdi!'}
+}
+function tap(r,c){
+  if(over||turn!=='w')return;
+  const mv=mvs.find(m=>m.r===r&&m.c===c);
+  if(mv){
+    const p=bd[sel[0]][sel[1]];bd[r][c]=p;bd[sel[0]][sel[1]]=null;if(mv.cap)bd[mv.cap[0]][mv.cap[1]]=null;
+    if(r===0)p.k=true;sel=null;mvs=[];turn='b';draw();
+    if(!over){document.getElementById('st').textContent='🤖 Kiber-Bot oʻylamoqda...';setTimeout(botMv,450)}
+  }else if(bd[r][c]&&bd[r][c].t==='w'){sel=[r,c];mvs=getMvs(r,c);draw()}
+}
+function botMv(){
+  let all=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(bd[r][c]&&bd[r][c].t==='b')getMvs(r,c).forEach(m=>all.push({fr:[r,c],...m}));
+  if(!all.length){over=true;document.getElementById('st').textContent='🏆 Gʻalaba! (+50 ball)';addP(50);return}
+  const caps=all.filter(m=>m.cap),pick=(caps.length?caps:all)[Math.floor(Math.random()*(caps.length?caps.length:all.length))];
+  const p=bd[pick.fr[0]][pick.fr[1]];bd[pick.r][pick.c]=p;bd[pick.fr[0]][pick.fr[1]]=null;if(pick.cap)bd[pick.cap[0]][pick.cap[1]]=null;
+  if(pick.r===7)p.k=true;turn='w';if(!over)document.getElementById('st').textContent='Sizning yurishingiz (🔵)';draw();
+}
+</script>
+</body>
+</html>
