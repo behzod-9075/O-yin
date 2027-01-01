@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Quvnoq Arena</title>
+<script src="https://telegram.org"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#0b0f19;color:#f8fafc;min-height:100vh;padding-bottom:75px;user-select:none}
+.c{max-width:420px;margin:0 auto;padding:16px}
+.b,.box,.card,.lb{background:#151c2c;border:1px solid #2a3652;border-radius:16px;padding:14px;margin-bottom:14px;text-decoration:none;color:inherit}
+.b{background:linear-gradient(135deg,#1e293b,#0f172a);border-color:#38bdf8}
+.row{display:flex;gap:8px;margin-top:8px}
+input{flex:1;padding:11px;background:#0b0f19;border:1px solid #334155;border-radius:10px;color:#fff;outline:none}
+button{padding:10px 16px;background:#38bdf8;border:none;border-radius:10px;color:#0b0f19;font-weight:700;cursor:pointer}
+.card{display:flex;justify-content:space-between;align-items:center}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111827;border-top:1px solid #1f2937;display:flex;justify-content:space-around;padding:10px 0;max-width:420px;margin:0 auto}
+.ni{display:flex;flex-direction:column;align-items:center;font-size:12px;color:#64748b;cursor:pointer}
+.ni.on{color:#38bdf8;font-weight:700}
+.p{display:none}.p.on{display:block}
+.lb{display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="c">
+  <div id="home" class="p on">
+    <div class="b"><h2 style="color:#38bdf8">⚡ QUVNOQ ARENA</h2><p style="font-size:13px;color:#94a3b8;margin-top:4px">Kiber-arena eshiklari ochiq! Oʻyin tanlang va gʻolib boʻling.</p></div>
+    <div class="box"><b style="font-size:14px">🔑 Arena kodi bilan kirish</b><div class="row"><input placeholder="6 xonali kod"><button onclick="alert('Onlayn xonalar tez kunda ulanadi!')">Kirish</button></div></div>
+    <h3 style="margin-bottom:10px;font-size:16px">Oʻyinlar roʻyxati</h3>
+    <a href="shashka.html" class="card"><div><h3>🏁 Kiber-Shashka</h3><p style="font-size:12px;color:#94a3b8">Xona oching yoki 🤖 Kiber-Bot bilan</p></div><span style="font-size:28px">⚫⚪</span></a>
+  </div>
+  <div id="rank" class="p"><h2 style="margin-bottom:12px">🏆 Reyting</h2><div id="lbl"></div></div>
+  <div id="prof" class="p"><h2 style="margin-bottom:12px">👨‍🚀 Profil</h2><div class="b"><h2 id="pn">Oʻyinchi</h2><p style="margin-top:8px;color:#94a3b8">Umumiy ballaringiz: <b style="color:#fbbf24" id="ps">0</b> ⭐</p></div></div>
+</div>
+<div class="nav">
+  <div class="ni on" onclick="tab('home',0)"><span>🌌</span>Arena</div>
+  <div class="ni" onclick="tab('rank',1)"><span>🏆</span>Reyting</div>
+  <div class="ni" onclick="tab('prof',2)"><span>👨‍🚀</span>Profil</div>
+</div>
+<script>
+const tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;if(tg){tg.ready();tg.expand()}
+const nm=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)?tg.initDataUnsafe.user.first_name:'Behzod';
+let pts=0;try{pts=parseInt(localStorage.getItem('qa_pts'))||0}catch(e){}
+document.getElementById('pn').textContent=nm;document.getElementById('ps').textContent=pts;
+function tab(id,i){document.querySelectorAll('.p').forEach(e=>e.classList.remove('on'));document.getElementById(id).classList.add('on');document.querySelectorAll('.ni').forEach((e,k)=>e.classList.toggle('on',k===i));if(id==='rank'){document.getElementById('lbl').innerHTML=`<div class="lb"><span>1. ${nm} (Siz)</span><b style="color:#fbbf24">⭐ ${pts}</b></div>`}}
+</script>
+</body>
+</html>
