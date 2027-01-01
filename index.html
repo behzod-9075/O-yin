@@ -3,159 +3,200 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Quvnoq Arena - Tezkor Raqamlar</title>
+  <title>Quvnoq Arena</title>
   <script src="https://telegram.org"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body {
-      background-color: var(--tg-theme-bg-color, #18222d);
-      color: var(--tg-theme-text-color, #ffffff);
-      display: flex; flex-direction: column; align-items: center;
-      min-height: 100vh; padding: 16px; user-select: none;
-    }
-    .header { width: 100%; max-width: 360px; display: flex; justify-content: space-between; margin-bottom: 16px; background: rgba(255,255,255,0.08); padding: 12px 16px; border-radius: 12px; }
-    .stat { font-size: 16px; font-weight: 600; }
-    .stat span { color: #38bdf8; font-size: 20px; }
-    .grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
-      width: 100%; max-width: 360px; aspect-ratio: 1; margin-bottom: 20px;
-    }
-    .cell {
-      background: #2b5278; border: none; border-radius: 12px; color: #fff;
-      font-size: 24px; font-weight: bold; display: flex; align-items: center;
-      justify-content: center; cursor: pointer; transition: transform 0.1s, background 0.2s;
-    }
-    .cell:active { transform: scale(0.92); }
-    .cell.done { background: #1e2c3a; color: #475569; pointer-events: none; }
-    .cell.wrong { background: #ef4444; }
-    .btn {
-      width: 100%; max-width: 360px; padding: 14px; border: none; border-radius: 12px;
-      background: #38bdf8; color: #0f172a; font-size: 16px; font-weight: bold; cursor: pointer;
-    }
-    .leaderboard { width: 100%; max-width: 360px; margin-top: 24px; background: rgba(255,255,255,0.05); border-radius: 12px; padding: 14px; }
-    .leaderboard h3 { font-size: 16px; margin-bottom: 10px; color: #fbbf24; }
-    .lb-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 14px; }
-    .lb-item:last-child { border-bottom: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+    body { background: #f4efe6; color: #2c221e; min-height: 100vh; padding-bottom: 75px; user-select: none; }
+    .container { max-width: 420px; margin: 0 auto; padding: 16px; }
+    .banner { background: #e8dec8; border: 2px solid #2c221e; border-radius: 16px; padding: 18px; margin-bottom: 18px; box-shadow: 4px 4px 0 #2c221e; }
+    .banner h1 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+    .banner p { font-size: 14px; color: #5c4d44; }
+    .room-box { background: #fff; border: 2px solid #2c221e; border-radius: 14px; padding: 14px; margin-bottom: 20px; }
+    .room-box h3 { font-size: 15px; margin-bottom: 10px; }
+    .room-row { display: flex; gap: 8px; }
+    .room-row input { flex: 1; padding: 10px; border: 2px solid #2c221e; border-radius: 10px; font-size: 15px; outline: none; }
+    .room-row button { padding: 10px 18px; background: #f59e0b; border: 2px solid #2c221e; border-radius: 10px; font-weight: bold; cursor: pointer; }
+    .sec-title { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+    .card { background: #fff; border: 2px solid #2c221e; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 3px 3px 0 #2c221e; cursor: pointer; transition: transform 0.1s; display: flex; justify-content: space-between; align-items: center; }
+    .card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #2c221e; }
+    .card h2 { font-size: 20px; margin-bottom: 4px; }
+    .card p { font-size: 13px; color: #6b5b52; }
+    .card-icon { font-size: 36px; }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 2px solid #2c221e; display: flex; justify-content: space-around; padding: 10px 0; max-width: 420px; margin: 0 auto; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 12px; font-weight: 600; color: #786a61; cursor: pointer; }
+    .nav-item.active { color: #d97706; }
+    .nav-item span { font-size: 20px; margin-bottom: 2px; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .back-btn { background: #e8dec8; border: 2px solid #2c221e; padding: 8px 14px; border-radius: 10px; font-weight: bold; margin-bottom: 14px; cursor: pointer; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; aspect-ratio: 1; margin: 14px 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; aspect-ratio: 1; margin: 14px 0; max-width: 300px; margin-inline: auto; }
+    .cell { background: #fff; border: 2px solid #2c221e; border-radius: 12px; font-size: 24px; font-weight: bold; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 2px 2px 0 #2c221e; }
+    .cell.done { background: #d6ccc2; color: #8c7f77; box-shadow: none; pointer-events: none; }
+    .action-btn { width: 100%; padding: 14px; background: #f59e0b; border: 2px solid #2c221e; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 3px 3px 0 #2c221e; }
+    .lb-row { display: flex; justify-content: space-between; background: #fff; border: 2px solid #2c221e; padding: 12px; border-radius: 12px; margin-bottom: 8px; font-weight: 600; }
   </style>
 </head>
 <body>
+<div class="container">
+  <!-- BOSH SAHIFA -->
+  <div id="homePage" class="page active">
+    <div class="banner">
+      <h1>Quvnoq Arena 🎮</h1>
+      <p>Doʻstlar yigʻildi, stol tayyor! Oʻyin tanlang va ball toʻplang.</p>
+    </div>
 
-  <div class="header">
-    <div class="stat">⭐ Ball: <span id="score">0</span></div>
-    <div class="stat">⏱ Vaqt: <span id="time">30</span>s</div>
+    <div class="room-box">
+      <h3>🔑 Kod bilan xonaga kirish</h3>
+      <div class="room-row">
+        <input type="text" id="roomInput" placeholder="Xona kodi (tez kunda)">
+        <button onclick="alert('Onlayn xonalar 2-bosqichda ulanadi!')">Kirish</button>
+      </div>
+    </div>
+
+    <div class="sec-title">Oʻyin turini tanlang</div>
+    <div class="card" onclick="openGame('numGame')">
+      <div><h2>Tezkor Raqamlar</h2><p>30 soniyada 1 dan 16 gacha toping</p></div>
+      <div class="card-icon">🔢</div>
+    </div>
+    <div class="card" onclick="openGame('xoGame')">
+      <div><h2>X va O (Tik-Tak-Toe)</h2><p>Aqlli botga qarshi klassik oʻyin</p></div>
+      <div class="card-icon">❌⭕</div>
+    </div>
   </div>
 
-  <div class="grid" id="grid"></div>
-  <button class="btn" id="startBtn">Oʻyinni boshlash</button>
-
-  <div class="leaderboard">
-    <h3>🏆 Eng yaxshi natijalar</h3>
-    <div id="lbList"></div>
+  <!-- REYTING SAHIFASI -->
+  <div id="rankPage" class="page">
+    <h2 class="sec-title">🏆 Umumiy Reyting</h2>
+    <div id="lbContainer"></div>
   </div>
 
-  <script>
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) { tg.ready(); tg.expand(); }
+  <!-- AKKAUNT SAHIFASI -->
+  <div id="profilePage" class="page">
+    <h2 class="sec-title">👤 Mening Akkauntim</h2>
+    <div class="banner">
+      <h2 id="profName">Oʻyinchi</h2>
+      <p style="margin-top:8px; font-size:16px;">Umumiy ballaringiz: <b id="profScore">0</b> ⭐</p>
+    </div>
+  </div>
 
-    const user = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
-    const playerName = user ? (user.first_name + (user.last_name ? ' ' + user.last_name : '')) : 'Behzod';
+  <!-- 1-O'YIN: TEZKOR RAQAMLAR -->
+  <div id="numGame" class="page">
+    <button class="back-btn" onclick="switchTab('homePage', 0)">← Orqaga</button>
+    <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:18px;">
+      <span>⭐ Ball: <b id="nScore">0</b></span>
+      <span>⏱ Vaqt: <b id="nTime">30</b>s</span>
+    </div>
+    <div class="grid-4" id="nGrid"></div>
+    <button class="action-btn" id="nStartBtn" onclick="startNumGame()">Oʻyinni boshlash</button>
+  </div>
 
-    let score = 0, timeLeft = 30, nextNum = 1, timer = null, isPlaying = false;
-    let board = [
-      { name: 'Jasur', score: 320 },
-      { name: 'Madina', score: 250 },
-      { name: 'Sardor', score: 180 }
-    ];
+  <!-- 2-O'YIN: X-O -->
+  <div id="xoGame" class="page">
+    <button class="back-btn" onclick="switchTab('homePage', 0)">← Orqaga</button>
+    <h3 id="xoStatus" style="text-align:center; margin-bottom:10px;">Sizning yurishingiz (❌)</h3>
+    <div class="grid-3" id="xoGrid"></div>
+    <button class="action-btn" onclick="initXO()">Qayta boshlash</button>
+  </div>
+</div>
 
-    try {
-      const saved = localStorage.getItem('tg_puzzle_lb');
-      if (saved) board = JSON.parse(saved);
-    } catch (e) {}
+<!-- PASTKI MENYU -->
+<div class="nav">
+  <div class="nav-item active" onclick="switchTab('homePage', 0)"><span>🏠</span>Bosh sahifa</div>
+  <div class="nav-item" onclick="switchTab('rankPage', 1)"><span>🏆</span>Reyting</div>
+  <div class="nav-item" onclick="switchTab('profilePage', 2)"><span>👤</span>Akkaunt</div>
+</div>
 
-    const gridEl = document.getElementById('grid');
-    const scoreEl = document.getElementById('score');
-    const timeEl = document.getElementById('time');
-    const startBtn = document.getElementById('startBtn');
+<script>
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  if (tg) { tg.ready(); tg.expand(); }
+  const user = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+  const pName = user ? user.first_name : 'Behzod';
+  let totalPoints = 0;
+  try { totalPoints = parseInt(localStorage.getItem('qa_pts')) || 0; } catch(e){}
 
-    startBtn.addEventListener('click', startGame);
+  document.getElementById('profName').textContent = pName;
+  document.getElementById('profScore').textContent = totalPoints;
 
-    function startGame() {
-      score = 0; timeLeft = 30; nextNum = 1; isPlaying = true;
-      scoreEl.textContent = score;
-      timeEl.textContent = timeLeft;
-      startBtn.style.display = 'none';
-      renderBoard();
+  function addPoints(pts) {
+    totalPoints += pts;
+    document.getElementById('profScore').textContent = totalPoints;
+    try { localStorage.setItem('qa_pts', totalPoints); } catch(e){}
+  }
 
-      clearInterval(timer);
-      timer = setInterval(() => {
-        timeLeft--;
-        timeEl.textContent = timeLeft;
-        if (timeLeft <= 0) endGame();
-      }, 1000);
-    }
+  function switchTab(pageId, navIdx) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach((n, i) => n.classList.toggle('active', i === navIdx));
+    if (pageId === 'rankPage') renderRank();
+  }
 
-    function renderBoard() {
-      gridEl.innerHTML = '';
-      const nums = Array.from({length: 16}, (_, i) => i + 1).sort(() => Math.random() - 0.5);
-      nums.forEach(num => {
-        const btn = document.createElement('button');
-        btn.className = 'cell';
-        btn.textContent = num;
-        btn.addEventListener('click', () => handleTap(btn, num));
-        gridEl.appendChild(btn);
-      });
-    }
+  function openGame(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (id === 'xoGame') initXO();
+  }
 
-    function handleTap(btn, num) {
-      if (!isPlaying) return;
-      if (num === nextNum) {
-        if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-        btn.classList.add('done');
-        score += 10;
-        scoreEl.textContent = score;
-        nextNum++;
-        if (nextNum > 16) {
-          score += 50;
-          scoreEl.textContent = score;
-          nextNum = 1;
-          renderBoard();
+  function renderRank() {
+    const list = [
+      { name: pName + ' (Siz)', pts: totalPoints },
+      { name: 'Jasur', pts: 320 },
+      { name: 'Madina', pts: 250 }
+    ].sort((a,b) => b.pts - a.pts);
+    document.getElementById('lbContainer').innerHTML = list.map((u, i) =>
+      `<div class="lb-row"><span>${i+1}. ${u.name}</span><span>⭐ ${u.pts}</span></div>`
+    ).join('');
+  }
+
+  // TEZKOR RAQAMLAR
+  let nScore = 0, nTime = 30, nNext = 1, nTimer = null;
+  function startNumGame() {
+    nScore = 0; nTime = 30; nNext = 1;
+    document.getElementById('nScore').textContent = 0;
+    document.getElementById('nTime').textContent = 30;
+    document.getElementById('nStartBtn').style.display = 'none';
+    drawNumGrid();
+    clearInterval(nTimer);
+    nTimer = setInterval(() => {
+      nTime--; document.getElementById('nTime').textContent = nTime;
+      if (nTime <= 0) {
+        clearInterval(nTimer);
+        document.getElementById('nGrid').innerHTML = '';
+        document.getElementById('nStartBtn').textContent = `Qayta oʻynash (+${nScore} ball)`;
+        document.getElementById('nStartBtn').style.display = 'block';
+        addPoints(nScore);
+      }
+    }, 1000);
+  }
+  function drawNumGrid() {
+    const g = document.getElementById('nGrid'); g.innerHTML = '';
+    Array.from({length:16}, (_,i)=>i+1).sort(()=>Math.random()-0.5).forEach(num => {
+      const b = document.createElement('div'); b.className = 'cell'; b.textContent = num;
+      b.onclick = () => {
+        if (num === nNext) {
+          b.classList.add('done'); nScore += 10; nNext++;
+          document.getElementById('nScore').textContent = nScore;
+          if (nNext > 16) { nNext = 1; drawNumGrid(); }
         }
-      } else {
-        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-        btn.classList.add('wrong');
-        score = Math.max(0, score - 5);
-        scoreEl.textContent = score;
-        setTimeout(() => btn.classList.remove('wrong'), 250);
-      }
-    }
+      };
+      g.appendChild(b);
+    });
+  }
 
-    function endGame() {
-      isPlaying = false;
-      clearInterval(timer);
-      gridEl.innerHTML = '';
-      startBtn.textContent = `Qayta oʻynash (Natija: ${score})`;
-      startBtn.style.display = 'block';
-      saveScore(playerName, score);
-    }
-
-    function saveScore(name, pts) {
-      if (pts > 0) {
-        board.push({ name: name, score: pts });
-        board.sort((a, b) => b.score - a.score);
-        board = board.slice(0, 5);
-        try { localStorage.setItem('tg_puzzle_lb', JSON.stringify(board)); } catch (e) {}
-      }
-      renderLeaderboard();
-    }
-
-    function renderLeaderboard() {
-      const list = document.getElementById('lbList');
-      list.innerHTML = board.map((item, idx) =>
-        `<div class="lb-item"><span>${idx + 1}. ${item.name}</span><b>⭐ ${item.score}</b></div>`
-      ).join('');
-    }
-
-    renderLeaderboard();
-  </script>
-</body>
-</html>
+  // X-O O'YINI
+  let xoBoard = Array(9).fill(''), xoOver = false;
+  function initXO() {
+    xoBoard = Array(9).fill(''); xoOver = false;
+    document.getElementById('xoStatus').textContent = 'Sizning yurishingiz (❌)';
+    drawXO();
+  }
+  function drawXO() {
+    const g = document.getElementById('xoGrid'); g.innerHTML = '';
+    xoBoard.forEach((val, idx) => {
+      const c = document.createElement('div'); c.className = 'cell'; c.textContent = val;
+      c.onclick = () => {
+        if (xoOver || xoBoard[idx]) return;
+        xoBoard[idx] = '❌'; drawXO();
+        if (checkWin('❌')) { document.getElementById('xoStatus').textContent = '🎉 Siz yutdingiz! (+30 ball)'; xoOver = true; addPoints(30); return; }
+  
